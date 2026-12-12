@@ -8,3 +8,13 @@ server_params = StdioServerParameters(
     command=sys.executable, #python
     args=["src/mcp_server.py"] #forwards it to the server
 )
+
+async def main(): #async bc of waiting for responses back and forth
+    #async with = try-with-resources but asynchronously
+    #stdio_client() launches server + establishes connection
+    async with stdio_client(server_params) as (read, write): 
+        print("connected")
+
+#guard + run main loop
+if __name__ == "__main__": 
+    asyncio.run(main())
