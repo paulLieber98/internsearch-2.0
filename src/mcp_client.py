@@ -12,6 +12,7 @@ server_params = StdioServerParameters(
 async def main(): #async bc of waiting for responses back and forth
     #async with = try-with-resources but asynchronously
     #stdio_client() launches server + establishes connection
+    #as (read, write) : assign returned values to vars
     async with stdio_client(server_params) as (read, write): 
         print("connected")
 
