@@ -16,8 +16,39 @@ async def main(): #async bc of waiting for responses back and forth
     async with stdio_client(server_params) as (read, write):
         #ClientSession handles sending/receiving mcp messages 
         async with ClientSession(read, write) as session: #renaming object to session
-            await session.initialize() #handshake: sends inital exchange between client/server(w/ logistical info) | (think of await as .join())
-            print("connected")
+            await session.initialize() #handshake: sends inital exchange between client/server(w/ logistical info) | (think of await as .join() bc of waiting for server to reply)
+            # print("connected")
+
+            #stores tools info in result
+            result = await session.list_tools()
+            print(f"tools: {result}")
+            # OUTPUT:
+#             tools=[
+#     Tool(
+#         name='add',
+#         description='adds two ints together',
+#         inputSchema={
+#             'properties': {
+#                 'a': {'title': 'A', 'type': 'integer'},
+#                 'b': {'title': 'B', 'type': 'integer'}
+#             },
+#             'required': ['a', 'b'],
+#             'title': 'addArguments',
+#             'type': 'object'
+#         },
+#         outputSchema={
+#             'properties': {
+#                 'result': {'title': 'Result', 'type': 'integer'}
+#             },
+#             'required': ['result'],
+#             'title': 'addOutput',
+#             'type': 'object'
+#         }
+#     )
+# ]
+
+
+
             
 
 #guard + run main loop
