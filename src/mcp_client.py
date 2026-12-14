@@ -25,6 +25,7 @@ async def main(): #async bc of waiting for responses back and forth
             result = await session.list_tools()
             # print(f"tools: {result}")
 
+            #dynamic tool discovery for the llm
             tools_for_llm = []
             for tool in result.tools:
                 tools_for_llm.append({
@@ -32,6 +33,7 @@ async def main(): #async bc of waiting for responses back and forth
                     "name": tool.name,
                     "description": tool.description,
                     "parameters": tool.inputSchema
+                    "strict": False #so we can use our own inputSchema rather than modifying it to satisfy openai's requirements
                 })
 
             print(tools_for_llm)
