@@ -25,7 +25,7 @@ async def main(): #async bc of waiting for responses back and forth
             result = await session.list_tools()
             # print(f"tools: {result}")
 
-            # OUTPUT:
+            # OUTPUT w/ example function called "add":
 
             # meta = None,
             # nextCursor = None,
@@ -52,10 +52,10 @@ async def main(): #async bc of waiting for responses back and forth
 #         }
 #     )
 # ]         #iterating thru each tool object
-            for tool in range(0, len(result.tools)):
-                #iterating thru each attribute inside the current tool
-                for attribute in result.tools[tool]:
-                    print(f"attribute: {attribute}")
+            # for tool in range(0, len(result.tools)):
+            #     #iterating thru each attribute inside the current tool
+            #     for attribute in result.tools[tool]:
+            #         print(f"attribute: {attribute}")
 
             # call_tool(name, arguments)
             # addition = await session.call_tool("add", {'a': 5, 'b': 3})
