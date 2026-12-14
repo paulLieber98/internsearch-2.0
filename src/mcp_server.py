@@ -12,6 +12,11 @@ key = os.getenv("HIMALAYAS_API_KEY")
 
 mcp = FastMCP("InternSearch") #arg = server name
 
+
+
+
+
+
 #makes request to api everytime called
 @mcp.tool()
 def search_himalayas(query: str | None = None, employment_type: str | None = None, seniority: str | None = None, country: str | None = None, page: int = 1) -> dict: #can be str or none (and defaults to None if nothing)
