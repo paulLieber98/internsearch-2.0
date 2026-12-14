@@ -54,7 +54,7 @@ async def main(): #async bc of waiting for responses back and forth
                 tools=tools_for_llm
             )
 
-            print(llm_response.output)
+            # print(llm_response.output)
 
 
             # OUTPUT w/ example function called "add":
@@ -95,11 +95,23 @@ async def main(): #async bc of waiting for responses back and forth
             # print(f"response: {addition}") # returns : text='8' which is correct
 
 
-            himalayas_response = await session.call_tool("search_himalayas", {"query": "data", "employment_type": "Intern"}) #default to None
+            for tool in llm_response.output:
+                if tool.type == "function_call":
+                    tool_name = tool.name
+                    tool_arguments = json.loads(tool.arguments)
+
+                    response = await session.call_tool(tool_name, tool_arguments)
+                    # print(tool.arguments) #already in dict form
+                    print(response)
+
+            # himalayas_response = await session.call_tool("search_himalayas", {"query": "data", "employment_type": "Intern"}) #default to None
+            
             # print(f"isError: {himalayas_response.isError}")
             # print(f"structuedContent: {himalayas_response.structuredContent}")
             # print(f"content: {himalayas_response.content}")
-            himalayas_json = json.loads(himalayas_response.content[0].text) #.text accesses text attribute 
+            
+            # himalayas_json = json.loads(himalayas_response.content[0].text) #.text accesses text attribute 
+            
             # print(himalayas_json.keys()) #dict_keys(['comments', 'updatedAt', 'offset', 'limit', 'totalCount', 'nextCursor', 'jobs'])
             # print(len(himalayas_json['jobs'])) #20 jobs per page
 
