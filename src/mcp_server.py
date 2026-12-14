@@ -20,23 +20,32 @@ def add(a: int, b: int) -> int:
 
 #makes request to api everytime called
 @mcp.tool()
-def make_request(cursor):
+def get_himalayas_listings(cursor: str | None = None) -> dict: #can be str or none (and defaults to None if nothing)
     """
     makes a request to the Himilayas API. 
-    takes in CURSOR param to flip to next page || pagination
+    takes in CURSOR param to flip to next page || pagination OR defaults to none if nothing OR can input none
 
     """
 
+
     r = requests.get(
-        "https://himalayas.app/jobs/api", #not using the "/search" api because this one w/o is unfiltered.
-        params={
-            "cursor": cursor
-        },
-        headers = {
-                "Authorization": f"Bearer {key}"
-        }
-    )
-    return r
+                "https://himalayas.app/jobs/api", #not using the "/search" api because this one w/o is unfiltered.
+                params={
+                    "cursor": cursor
+                },
+                headers = {
+                        "Authorization": f"Bearer {key}"
+                }
+            )
+    r.raise_for_status()
+
+    return r.json()
+
+
+
+
+
+
 
 #starts the server
 if __name__ == "__main__": #guard that ensures that we start server directly rather than another file that imports it

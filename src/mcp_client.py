@@ -1,6 +1,8 @@
 import asyncio
 import sys #for .executable to make client/server run on same env
 
+import json
+
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client #io streams
 
@@ -53,12 +55,29 @@ async def main(): #async bc of waiting for responses back and forth
             for tool in range(0, len(result.tools)):
                 #iterating thru each attribute inside the current tool
                 for attribute in result.tools[tool]:
-                    print(f"attribute: {attribute}\n")
+                    print(f"attribute: {attribute}")
 
             # call_tool(name, arguments)
-            addition = await session.call_tool("add", {'a': 5, 'b': 3})
-            # print(f"response: {addition}")
-            print(f"response: {addition}") # returns : text='8' which is correct
+            # addition = await session.call_tool("add", {'a': 5, 'b': 3})
+            # # print(f"response: {addition}")
+            # print(f"response: {addition}") # returns : text='8' which is correct
+
+
+            himalayas_response = await session.call_tool("get_himalayas_listings", {}) #default to None
+            # print(f"isError: {himalayas_response.isError}")
+            # print(f"structuedContent: {himalayas_response.structuredContent}")
+            # print(f"content: {himalayas_response.content}")
+            himalayas_json = json.loads(himalayas_response.content[0].text) #.text accesses text attribute 
+            # print(himalayas_json.keys()) #dict_keys(['comments', 'updatedAt', 'offset', 'limit', 'totalCount', 'nextCursor', 'jobs'])
+            # print(len(himalayas_json['jobs'])) #20 jobs per page
+
+            #loops thru each listing on current page and prints title, company name, employment type, and application url
+            for i, job in enumerate(himalayas_json['jobs']):
+                print(f"job {i + 1}:")
+                print(f"title: {job['title']}")
+                print(f"company: {job['companyName']}")
+                print(f"employment type: {job['employmentType']}")
+                print(f"application url: {job['applicationLink']}\n")
 
 
 
