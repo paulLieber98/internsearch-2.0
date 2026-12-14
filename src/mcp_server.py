@@ -14,18 +14,21 @@ mcp = FastMCP("InternSearch") #arg = server name
 
 #makes request to api everytime called
 @mcp.tool()
-def search_himalayas(employment_type: str | None = None, seniority: str | None = None) -> dict: #can be str or none (and defaults to None if nothing)
+def search_himalayas(query: str | None = None, employment_type: str | None = None, seniority: str | None = None, country: str | None = None, page: int = 1) -> dict: #can be str or none (and defaults to None if nothing)
     """
     makes a request to the Himilayas API. 
-    takes in CURSOR param to flip to next page || pagination OR defaults to none if nothing OR can input none
+    inputs taking in a keyword, employment_type (ex. Intern), seniority(ex. Entry-level), country, and page for pagination
 
     """
 
-
     r = requests.get(
-                "https://himalayas.app/jobs/api", #not using the "/search" api because this one w/o is unfiltered.
+                "https://himalayas.app/jobs/api/search", #using /search for filtered search results
                 params={
-                    "cursor": cursor
+                    "query": query,
+                    "employmentType": employment_type,
+                    "seniority": seniority,
+                    "country": country,
+                    "page": page
                 },
                 headers = {
                         "Authorization": f"Bearer {key}"

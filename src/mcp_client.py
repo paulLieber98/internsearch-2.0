@@ -63,7 +63,7 @@ async def main(): #async bc of waiting for responses back and forth
             # print(f"response: {addition}") # returns : text='8' which is correct
 
 
-            himalayas_response = await session.call_tool("get_himalayas_listings", {}) #default to None
+            himalayas_response = await session.call_tool("search_himalayas", {"query": "data", "employment_type": "Intern"}) #default to None
             # print(f"isError: {himalayas_response.isError}")
             # print(f"structuedContent: {himalayas_response.structuredContent}")
             # print(f"content: {himalayas_response.content}")
