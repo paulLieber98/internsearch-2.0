@@ -116,7 +116,7 @@ async def main(): #async bc of waiting for responses back and forth
                     previous_response_id=llm_response.id,
                     input=tool_outputs
                 )
-                print(final_llm_response)
+                print(final_llm_response.output_text) #.output_text = equivalent to .output[0].content[0].text)
 
 
 
