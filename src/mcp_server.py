@@ -24,8 +24,8 @@ def search_himalayas(query: str | None = None, employment_type: str | None = Non
     r = requests.get(
                 "https://himalayas.app/jobs/api/search", #using /search for filtered search results
                 params={
-                    "query": query,
-                    "employmentType": employment_type,
+                    "q": query,
+                    "employment_type": employment_type,
                     "seniority": seniority,
                     "country": country,
                     "page": page
