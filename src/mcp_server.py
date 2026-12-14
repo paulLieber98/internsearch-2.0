@@ -14,7 +14,7 @@ mcp = FastMCP("InternSearch") #arg = server name
 
 #makes request to api everytime called
 @mcp.tool()
-def get_himalayas_listings(cursor: str | None = None) -> dict: #can be str or none (and defaults to None if nothing)
+def search_himalayas(employment_type: str | None = None, seniority: str | None = None) -> dict: #can be str or none (and defaults to None if nothing)
     """
     makes a request to the Himilayas API. 
     takes in CURSOR param to flip to next page || pagination OR defaults to none if nothing OR can input none
