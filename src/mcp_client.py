@@ -3,13 +3,23 @@ import sys #for .executable to make client/server run on same env
 
 import json
 
+
+
+from openai import AsyncOpenAI
+
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client #io streams
+
+from dotenv import load_dotenv
+load_dotenv()
+
 
 server_params = StdioServerParameters(
     command=sys.executable, #python
     args=["src/mcp_server.py"] #forwards it to the server
 )
+
+llm = AsyncOpenAI()
 
 async def main(): #async bc of waiting for responses back and forth
     #async with = try-with-resources but asynchronously
@@ -32,11 +42,20 @@ async def main(): #async bc of waiting for responses back and forth
                     "type": "function",
                     "name": tool.name,
                     "description": tool.description,
-                    "parameters": tool.inputSchema
+                    "parameters": tool.inputSchema,
                     "strict": False #so we can use our own inputSchema rather than modifying it to satisfy openai's requirements
                 })
 
-            print(tools_for_llm)
+            # print(tools_for_llm)
+            user_prompt = input("what internships are u looking for:\n")
+            llm_response = await llm.responses.create(
+                model="gpt-4.1-mini",
+                input=user_prompt,
+                tools=tools_for_llm
+            )
+
+            print(llm_response.output)
+
 
             # OUTPUT w/ example function called "add":
 
