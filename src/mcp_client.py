@@ -25,6 +25,17 @@ async def main(): #async bc of waiting for responses back and forth
             result = await session.list_tools()
             # print(f"tools: {result}")
 
+            tools_for_llm = []
+            for tool in result.tools:
+                tools_for_llm.append({
+                    "type": "function",
+                    "name": tool.name,
+                    "description": tool.description,
+                    "parameters": tool.inputSchema
+                })
+
+            print(tools_for_llm)
+
             # OUTPUT w/ example function called "add":
 
             # meta = None,
@@ -72,12 +83,12 @@ async def main(): #async bc of waiting for responses back and forth
             # print(len(himalayas_json['jobs'])) #20 jobs per page
 
             #loops thru each listing on current page and prints title, company name, employment type, and application url
-            for i, job in enumerate(himalayas_json['jobs']):
-                print(f"job {i + 1}:")
-                print(f"title: {job['title']}")
-                print(f"company: {job['companyName']}")
-                print(f"employment type: {job['employmentType']}")
-                print(f"application url: {job['applicationLink']}\n")
+            # for i, job in enumerate(himalayas_json['jobs']):
+            #     print(f"job {i + 1}:")
+            #     print(f"title: {job['title']}")
+            #     print(f"company: {job['companyName']}")
+            #     print(f"employment type: {job['employmentType']}")
+            #     print(f"application url: {job['applicationLink']}\n")
 
 
 

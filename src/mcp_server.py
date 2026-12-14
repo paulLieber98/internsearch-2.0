@@ -8,7 +8,7 @@ from dotenv import *
 #loading HIMALAYAS API key
 project_root = Path(__file__).resolve().parent.parent #cd ..
 load_dotenv(project_root / ".env")
-key = os.getenv("API_KEY")
+key = os.getenv("HIMALAYAS_API_KEY")
 
 mcp = FastMCP("InternSearch") #arg = server name
 
