@@ -37,11 +37,37 @@ def search_himalayas(query: str | None = None, employment_type: str | None = Non
                 },
                 headers = {
                         "Authorization": f"Bearer {key}"
-                }
+                },
+                timeout=15 #stop trying after 15 seconds of nothign
             )
     r.raise_for_status()
 
-    return r.json()
+    data = r.json()
+
+    #create a filter just to not give unnecessary data such as company logo url
+    filtered = []
+    for job in data['jobs']:
+        filtered.append({
+            "title": job.get('title'), #using .get() for everything bc if a value doesn't exist, .get() just returns None
+            "companyName": job.get('companyName'),
+            "employment_type": job.get('employmentType'),
+            "seniority": job.get('seniority'),
+            "locationRestrictions": job.get('locationRestrictions'),
+            "minSalary": job.get('minSalary'),
+            "maxSalary": job.get('maxSalary'),
+            "currency": job.get('currency'),
+            "salaryPeriod": job.get('salaryPeriod'),
+            "excerpt": job.get('excerpt'),
+            "applicationLink": job.get('applicationLink')
+        })
+
+    return {
+            "jobs": filtered,
+            "totalCount": data.get("totalCount"),
+            "page": page
+        }
+
+
 
 
 
