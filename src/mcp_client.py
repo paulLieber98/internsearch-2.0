@@ -21,6 +21,7 @@ server_params = StdioServerParameters(
 
 llm = AsyncOpenAI()
 
+
 async def main(): #async bc of waiting for responses back and forth
     #async with = try-with-resources but asynchronously
     #stdio_client() launches server + establishes connection
@@ -53,6 +54,7 @@ async def main(): #async bc of waiting for responses back and forth
                 input=user_prompt,
                 tools=tools_for_llm
             )
+
 
             # print(llm_response.output)
 
@@ -95,29 +97,45 @@ async def main(): #async bc of waiting for responses back and forth
             # print(f"response: {addition}") # returns : text='8' which is correct
 
             #storing and interpreting outputs from tools called
+        
+
             tool_outputs = []
+
             for tool in llm_response.output:
                 #if the tool is a function
                 if tool.type == "function_call":
-                    tool_name = tool.name
-                    tool_arguments = json.loads(tool.arguments) 
 
-                    tool_response = await session.call_tool(tool_name, tool_arguments)
-                    # print(tool.arguments) #already in dict form
+                    tool_name = tool.name
+                    tool_arguments = json.loads(tool.arguments)
+
+                    print(f"tool used: {tool_name}")
+                    print(f"arguments: {tool_arguments}")
+
+                    tool_response = await session.call_tool(
+                        tool_name,
+                        tool_arguments
+                    )
+
+                    print(f"error: {tool_response.isError}")
+
                     tool_outputs.append({
                         "type": "function_call_output",
                         "call_id": tool.call_id,
                         "output": tool_response.content[0].text
-                    }) 
+                    })
 
             if len(tool_outputs) > 0:
+
                 final_llm_response = await llm.responses.create(
                     model="gpt-4.1-mini",
                     previous_response_id=llm_response.id,
                     input=tool_outputs
                 )
-                print(final_llm_response.output_text) #.output_text = equivalent to .output[0].content[0].text)
 
+                print(final_llm_response.output_text)  #.output_text = equivalent to .output[0].content[0].text)
+
+            else:
+                print(llm_response.output_text) 
 
 
 

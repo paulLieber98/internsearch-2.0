@@ -13,11 +13,7 @@ key = os.getenv("HIMALAYAS_API_KEY")
 mcp = FastMCP("InternSearch") #arg = server name
 
 
-
-
-
-
-#makes request to api everytime called
+#makes request to himalayas api everytime called
 @mcp.tool()
 def search_himalayas(query: str | None = None, employment_type: str | None = None, seniority: str | None = None, country: str | None = None, page: int = 1) -> dict: #can be str or none (and defaults to None if nothing)
     """
@@ -62,13 +58,110 @@ def search_himalayas(query: str | None = None, employment_type: str | None = Non
         })
 
     return {
+            "source": "himalayas jobs",
             "jobs": filtered,
             "totalCount": data.get("totalCount"),
             "page": page
         }
 
 
+#predetermined companies for greenhouse search
+GREENHOUSE_BOARDS = [
+    "stripe",
+    "airbnb",
+    "discord",
+    "databricks",
+    "figma",
+    "cloudflare",
+    "anthropic",
+    "reddit",
+    "roblox",
+    "ramp",
+    "scaleai",
+    "coinbase",
+    "brex",
+    "plaid"
+]
 
+
+@mcp.tool()
+def search_greenhouse(
+    query: str = "",
+    board_token: str | None = None,
+    internships_only: bool = True
+) -> dict:
+    """
+    Searches for job listings across multiple companies
+    using Greenhouse.
+
+    query: Field or keyword, such as machine learning,
+    data science, or software engineering. Do not include
+    the word internship in the query.
+
+    board_token: Optional specific company board identifier.
+    If no company is requested, leave this as None to
+    search across all configured companies.
+
+    internships_only: Whether to only return internships
+    and co-op positions.
+    """
+
+    boards = [board_token] if board_token else GREENHOUSE_BOARDS
+
+    filtered = []
+    failed_boards = []
+    searched_boards = []
+
+    for board in boards:
+
+        try:
+            r = requests.get(
+                f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs",
+                timeout=15
+            )
+
+            r.raise_for_status()
+            data = r.json()
+            searched_boards.append(board)
+
+        except requests.RequestException as e:
+            failed_boards.append({
+                "board": board,
+                "error": str(e)
+            })
+            continue
+
+        for job in data.get("jobs", []):
+
+            title = job.get("title", "").lower()
+
+            # Check whether the position is an internship
+            if internships_only:
+                if not any(word in title.split() for word in [
+                    "intern", "internship", "internships", "co-op"
+                ]):
+                    continue
+
+            # Check whether the title matches the search query
+            if query.lower() not in title:
+                continue
+
+            filtered.append({
+                "id": job.get("id"),
+                "title": job.get("title"),
+                "company": board,
+                "location": job.get("location", {}).get("name"),
+                "applicationLink": job.get("absolute_url"),
+                "source": "Greenhouse"
+            })
+
+    return {
+        "source": "Greenhouse",
+        "searched_boards": searched_boards,
+        "failed_boards": failed_boards,
+        "jobs": filtered,
+        "totalCount": len(filtered)
+    }
 
 
 
